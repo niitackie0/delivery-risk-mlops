@@ -90,7 +90,6 @@ FEATURE_COLUMNS = [
     "is_peak_season",
     "seller_past_orders",
     "seller_late_rate",
-    "promised_days",
     *CATEGORICAL_COLUMNS,
 ]
 

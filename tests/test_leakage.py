@@ -53,3 +53,7 @@ def test_delivery_at_purchase_time_does_not_count():
     orders.loc[0, "delivered_at"] = orders.loc[1, "order_purchase_timestamp"]
     result = add_seller_history(orders)
     assert result["seller_past_orders"].tolist() == [0, 0, 1]
+
+
+def test_no_feature_is_listed_twice():
+    assert len(FEATURE_COLUMNS) == len(set(FEATURE_COLUMNS))
