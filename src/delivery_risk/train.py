@@ -1,6 +1,7 @@
 """Train the late-delivery models."""
 
 import pandas as pd
+from lightgbm import LGBMClassifier
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -42,18 +43,22 @@ def make_baseline() -> Pipeline:
     return make_pipeline(prepare, LogisticRegression(max_iter=1000))
 
 
+def make_lightgbm() -> LGBMClassifier:
+    return LGBMClassifier(random_state=42, verbose=-1)
+
+
 def main() -> None:
     orders = add_seller_history(pd.read_parquet(PROCESSED_DIR / "orders.parquet"))
     splits = split_by_time(orders)
     train, validate = splits["train"], splits["validate"]
+    X_train, X_validate = build_features(train), build_features(validate)
 
-    model = make_baseline()
-    model.fit(build_features(train), train["late"])
-    late_probability = model.predict_proba(build_features(validate))[:, 1]
-    pr_auc = average_precision_score(validate["late"], late_probability)
-
-    print(f"validation late rate: {validate['late'].mean():.3f}")
-    print(f"baseline PR-AUC:      {pr_auc:.3f}")
+    print(f"late rate    train {train['late'].mean():.3f}  validate {validate['late'].mean():.3f}")
+    for name, model in {"baseline": make_baseline(), "lightgbm": make_lightgbm()}.items():
+        model.fit(X_train, train["late"])
+        train_score = average_precision_score(train["late"], model.predict_proba(X_train)[:, 1])
+        score = average_precision_score(validate["late"], model.predict_proba(X_validate)[:, 1])
+        print(f"{name:<12} train {train_score:.3f}  validate {score:.3f}")
 
 
 if __name__ == "__main__":

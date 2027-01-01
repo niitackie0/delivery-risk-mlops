@@ -20,7 +20,6 @@ def add_time_features(df: pd.DataFrame) -> pd.DataFrame:
     purchase = out["order_purchase_timestamp"]
     out["purchase_weekday"] = purchase.dt.day_of_week  # 0 = Monday
     out["purchase_hour"] = purchase.dt.hour
-    out["purchase_month"] = purchase.dt.month
     return out
 
 
@@ -77,6 +76,7 @@ def add_peak_season_flag(df: pd.DataFrame) -> pd.DataFrame:
 
 CATEGORICAL_COLUMNS = ["customer_state", "seller_state", "main_category"]
 
+# No purchase month: training covers little more than a year, so the model memorises it.
 FEATURE_COLUMNS = [
     "promised_days",
     "same_state",
@@ -86,7 +86,6 @@ FEATURE_COLUMNS = [
     *[f"log_{col}" for col in LOG_COLUMNS],
     "purchase_weekday",
     "purchase_hour",
-    "purchase_month",
     "is_peak_season",
     "seller_past_orders",
     "seller_late_rate",
