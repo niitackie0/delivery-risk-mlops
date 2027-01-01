@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/
+mlruns/
+*.tfstate
+*.tfstate.*
+.terraform/
+.ipynb_checkpoints/
+.github/modernize/
+
+# private notes
+CLAUDE.md
+TODO.md
